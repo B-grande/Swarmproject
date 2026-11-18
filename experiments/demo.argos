@@ -1,0 +1,44 @@
+<?xml version="1.0"?>
+<argos-configuration>
+  <framework>
+    <system threads="0" />
+    <experiment length="10" ticks_per_second="10" random_seed="42" />
+  </framework>
+
+  <controllers>
+    <buzz_controller_kheperaiv id="swarm">
+      <actuators>
+        <differential_steering implementation="default" />
+        <range_and_bearing implementation="default" />
+      </actuators>
+      <sensors>
+        <range_and_bearing implementation="medium" medium="radio" />
+      </sensors>
+      <params bytecode_file="build/main.bo" debug_file="build/main.bdb" />
+    </buzz_controller_kheperaiv>
+  </controllers>
+
+  <arena size="3,3,1" center="0,0,0.5">
+    <distribute>
+      <position method="grid" center="0,0,0" distances="0.4,0.4,0" layout="2,2,1" />
+      <orientation method="constant" values="0,0,0" />
+      <entity quantity="4" max_trials="1">
+        <kheperaiv id="kh" rab_range="1" rab_data_size="50">
+          <controller config="swarm" />
+        </kheperaiv>
+      </entity>
+    </distribute>
+  </arena>
+
+  <physics_engines>
+    <dynamics2d id="floor" />
+  </physics_engines>
+  <media>
+    <range_and_bearing id="radio" />
+  </media>
+  <visualization>
+    <qt-opengl>
+      <user_functions label="buzz_qt" show_buzz_editor="true" />
+    </qt-opengl>
+  </visualization>
+</argos-configuration>

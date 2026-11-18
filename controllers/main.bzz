@@ -1,0 +1,28 @@
+include "wheel_policy.bzz"
+
+# Each robot looks up its own wheel command on every ARGoS tick.
+function init() {
+   ticks = 0
+   policy = make_policy()
+}
+
+function step() {
+   ticks = ticks + 1
+   var count = neighbors.count()
+   var row = count
+   if(row >= size(policy)) {
+      row = size(policy) - 1
+   }
+   var wheels = policy[row]
+   set_wheels(wheels.left, wheels.right)
+   if(ticks % 10 == 0) {
+      log("robot ", id, " sees ", count, " neighbors, wheels ", wheels.left, ", ", wheels.right)
+   }
+}
+
+function reset() {
+   init()
+}
+
+function destroy() {
+}
