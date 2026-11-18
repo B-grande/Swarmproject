@@ -1,5 +1,62 @@
+# Swarmproject
+
+Write a robot’s behavior in JAX in `policy.py`. The exporter evaluates that behavior for each possible neighbor count and writes the resulting wheel speeds into a Buzz lookup table. In ARGoS3, each simulated Khepera IV robot reads its own sensors and uses that table to drive.
+
+## First run with Docker (Mac, Windows, or Linux)
+
+Install Git and start Docker with the Compose plugin. Docker Desktop includes Compose. On Windows, use Linux containers. [Get Git](https://git-scm.com/downloads) · [Get Docker](https://docs.docker.com/get-started/get-docker/)
+
+```sh
+git clone https://github.com/B-grande/Swarmproject.git
+cd Swarmproject
+docker compose run --build --rm simulator
+```
+
+If you already cloned the repo, run just the last command from the folder containing `compose.yaml`. The first build installs Python 3.13, JAX, ARGoS3, Buzz, and the Khepera IV plugin inside the image. The simulation runs in the terminal for ten simulated seconds. With the starter policy, all four robots should report three neighbors and wheel speeds of 4 and 4 cm/s.
+
+Run the same command after editing your code. `--build` picks up your edits and reuses cached dependencies. `--rm` removes the finished container.
+
+## Write a behavior in JAX
+
+Edit `wheel_speeds(neighbor_count)` in `policy.py`. Its input is one robot’s neighbor count. Return two finite scalar speeds in cm/s, left wheel first. For example, to make robots stop when they hear at least two neighbors, replace the function with:
+
+```python
+def wheel_speeds(neighbor_count):
+    speed = jnp.where(neighbor_count >= 2, 0.0, 4.0)
+    return speed, speed
+```
+
+Keep the existing `import jax.numpy as jnp`. Run the Docker command again. In the default arena, each robot should report three neighbors and wheel speeds of 0 and 0.
+
+| Step | What happens |
+| --- | --- |
+| Export | `export_buzz.py` uses `jax.vmap` to evaluate counts 0 through `MAX_NEIGHBORS` (3 by default). It writes one row per count to `build/wheel_policy.bzz`. |
+| Compile | `bzzc` compiles `controllers/main.bzz`, including the generated table, into `build/main.bo`. |
+| Simulate | Each tick, the Buzz controller calls `neighbors.count()`, selects a row, and passes its speeds to `set_wheels()`. Counts above the limit use the last row. |
+
+Make behavior edits in Python because each export regenerates the table. This interface supports deterministic decisions based on the current neighbor count. A policy that uses distance, memory, or randomness needs corresponding changes to the exporter and Buzz controller. Edit `experiments/demo.argos` to change the arena, robot count, radio range, or duration.
+
+## Run the graphical simulator locally (macOS or Linux)
+
+Install `make` and uv. Install ARGoS3 with Qt-OpenGL support, then Buzz with ARGoS integration, then the Khepera IV simulator plugin with Buzz support. [Install uv](https://docs.astral.sh/uv/getting-started/installation/) · [ARGoS3](https://github.com/ilpincy/argos3) · [Buzz](https://github.com/NESTLab/Buzz) · [Khepera IV plugin](https://github.com/ilpincy/argos3-kheperaiv)
+
+From the repo root, set up Python once:
+
+```sh
 uv venv --python 3.13 .venv
 source .venv/bin/activate
 uv pip install -r requirements.txt
 make run
-# Swarmproject
+```
+
+Press **Play** in ARGoS. Both the simulation window and the Buzz editor open. In a new terminal, activate `.venv` again. Use `make export` to inspect the generated Buzz table, `make build` to compile it, or `make run` to rebuild and open the GUI.
+
+## Check your code and push
+
+Ruff checks the Python source for issues such as undefined names and unused imports. Its rules are in `ruff.toml`. With uv installed, run the same pinned version as GitHub:
+
+```sh
+uvx ruff@0.17.5 check --no-cache .
+```
+
+After you commit and push, open **GitHub → Actions → Swarm simulation**. The workflow in `.github/workflows/simulation.yml` runs on pushes and pull requests. It runs Ruff first. If lint passes, two jobs build the Docker image and run the experiment on Linux AMD64 and ARM64. Green simulation checks mean the demo built and completed on both architectures. Use the robot output to check that your behavior does what you intended.
