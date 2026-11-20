@@ -18,6 +18,12 @@ function step() {
    if(ticks % 10 == 0) {
       log("robot ", id, " sees ", count, " neighbors, wheels ", wheels.left, ", ", wheels.right)
    }
+	n = 2
+	scale = 10 ^ n
+	xpos = math.floor(pose.position.x *scale +0.5)/scale
+	ypos = math.floor(pose.position.y *scale +0.5)/scale
+	zpos = math.floor(pose.position.z *scale +0.5)/scale
+	debug.print("x,y,z position: " , xpos, ",", ypos, ",", zpos)
 }
 
 function reset() {
