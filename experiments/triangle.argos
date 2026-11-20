@@ -1,0 +1,65 @@
+<?xml version="1.0"?>
+<argos-configuration>
+  <framework>
+    <system threads="0" />
+    <experiment length="10" ticks_per_second="10" random_seed="42" />
+  </framework>
+
+  <controllers>
+    <buzz_controller_kheperaiv id="swarm">
+      <actuators>
+        <differential_steering implementation="default" />
+        <range_and_bearing implementation="default" />
+      </actuators>
+      <sensors>
+        <range_and_bearing implementation="medium" medium="radio" />
+      </sensors>
+      <params bytecode_file="build/main.bo" debug_file="build/main.bdb" />
+    </buzz_controller_kheperaiv>
+  </controllers>
+
+  <arena size="5,5,1" center="0,0,0.5">
+    <kheperaiv id="kh_0" rab_range="1" rab_data_size="50">
+        <body position="0.0, 1.5.0, 0" orientation="-90,0,0" />
+        <controller config="swarm" />
+    </kheperaiv>
+    <kheperaiv id="kh_1" rab_range="1" rab_data_size="50">
+        <body position="0.5, 2.0, 0" orientation="-90,0,0" />
+        <controller config="swarm" />
+    </kheperaiv>
+    <kheperaiv id="kh_2" rab_range="1" rab_data_size="50">
+        <body position="-0.5, 2.0, 0" orientation="-90,0,0" />
+        <controller config="swarm" />
+    </kheperaiv>
+
+    <kheperaiv id="kh_3" rab_range="1" rab_data_size="50">
+        <body position="0.0, -1.5, 0" orientation="90,0,0" />
+        <controller config="swarm" />
+    </kheperaiv>
+    <kheperaiv id="kh_4" rab_range="1" rab_data_size="50">
+        <body position="0.5, -2.0, 0.0" orientation="90,0,0" />
+        <controller config="swarm" />
+    </kheperaiv>
+    <kheperaiv id="kh_5" rab_range="1" rab_data_size="50">
+        <body position="-0.5, -2.0, 0" orientation="90,0,0" />
+        <controller config="swarm" />
+    </kheperaiv>
+  </arena>
+
+  <physics_engines>
+    <dynamics2d id="floor" />
+  </physics_engines>
+  <media>
+    <range_and_bearing id="radio" />
+  </media>
+  <visualization>
+    <qt-opengl>
+      <camera>
+        <placements>
+          <placement index="0" position="0,0,3.5" look_at="0,0,0" up="0,1,0" />
+        </placements>
+      </camera>
+      <user_functions label="buzz_qt" show_buzz_editor="true" />
+    </qt-opengl>
+  </visualization>
+</argos-configuration>
