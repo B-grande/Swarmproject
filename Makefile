@@ -12,8 +12,3 @@ build: export
 
 export:
 	$(PYTHON) export_buzz.py
-
-	target-version = "py313"
-
-	[lint]
-	select = ["E4", "E7", "E9", "F"]
