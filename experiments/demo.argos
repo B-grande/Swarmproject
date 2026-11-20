@@ -13,7 +13,6 @@
       </actuators>
       <sensors>
         <range_and_bearing implementation="medium" medium="radio" />
-        <position implementation= "default" />
       </sensors>
       <params bytecode_file="build/main.bo" debug_file="build/main.bdb" />
     </buzz_controller_kheperaiv>
