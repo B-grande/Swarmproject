@@ -4,7 +4,7 @@ Write a robot’s behavior in JAX in `policy.py`. The exporter evaluates that be
 
 ## First run with Docker (Mac, Windows, or Linux)
 
-Install Git and start Docker with the Compose plugin. Docker Desktop includes Compose. On Windows, use Linux containers. [Get Git](https://git-scm.com/downloads) · [Get Docker](https://docs.docker.com/get-started/get-docker/)
+Install Git and start Docker with the Compose plugin. Docker Desktop includes Compose. The image includes `uv`, so Docker users do not need to install it locally. On Windows, use Linux containers. [Get Git](https://git-scm.com/downloads) · [Get Docker](https://docs.docker.com/get-started/get-docker/)
 
 ```sh
 git clone https://github.com/B-grande/Swarmproject.git
@@ -38,7 +38,9 @@ Make behavior edits in Python because each export regenerates the table. This in
 
 ## Run the graphical simulator locally (macOS or Linux)
 
-Install `make` and uv. Install ARGoS3 with Qt-OpenGL support, then Buzz with ARGoS integration, then the Khepera IV simulator plugin with Buzz support. [Install uv](https://docs.astral.sh/uv/getting-started/installation/) · [ARGoS3](https://github.com/ilpincy/argos3) · [Buzz](https://github.com/NESTLab/Buzz) · [Khepera IV plugin](https://github.com/ilpincy/argos3-kheperaiv)
+Check whether `uv` is installed: run `uv --version`. If the command is not found, run `brew install uv` on macOS with Homebrew, or follow the [official uv installation instructions](https://docs.astral.sh/uv/getting-started/installation/) for macOS or Linux. Confirm `uv --version` prints a version before continuing.
+
+You also need `make` and the native simulator tools. Install [ARGoS3](https://github.com/ilpincy/argos3) with Qt-OpenGL support, then [Buzz](https://github.com/NESTLab/Buzz) with ARGoS integration, then the [Khepera IV simulator plugin](https://github.com/ilpincy/argos3-kheperaiv) with Buzz support.
 
 From the repo root, set up Python once:
 
