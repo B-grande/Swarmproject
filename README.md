@@ -51,7 +51,7 @@ uv pip install -r requirements.txt
 make run
 ```
 
-Press **Play** in ARGoS. Both the simulation window and the Buzz editor open. In a new terminal, activate `.venv` again. Use `make export` to inspect the generated Buzz table, `make build` to compile it, or `make run` to rebuild and open the GUI.
+In the ARGoS simulation window (not the Buzz editor), press **F2** for the top-down arena view or **F1** to return to the default view. On a Mac, you may need to hold **Fn** with the function key. Press **Play** to run the simulation. In a new terminal, activate `.venv` again. Use `make export` to inspect the generated Buzz table, `make build` to compile it, or `make run` to rebuild and open the GUI.
 
 ## Check your code and push
 

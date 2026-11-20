@@ -38,6 +38,11 @@
   </media>
   <visualization>
     <qt-opengl>
+      <camera>
+        <placements>
+          <placement index="1" position="0,0,3.5" look_at="0,0,0" up="0,1,0" />
+        </placements>
+      </camera>
       <user_functions label="buzz_qt" show_buzz_editor="true" />
     </qt-opengl>
   </visualization>
