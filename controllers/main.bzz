@@ -16,7 +16,8 @@ function step() {
    var wheels = policy[row]
    set_wheels(wheels.left, wheels.right)
    if(ticks % 10 == 0) {
-      log("robot ", id, " sees ", count, " neighbors, wheels ", wheels.left, ", ", wheels.right)
+      # log("robot ", id, " sees ", count, " neighbors, wheels ", wheels.left, ", ", wheels.right)
+      log("robot:", id, ", x:" , xpos, ", y:", ypos, ", z:", zpos)
    }
 	n = 2
 	scale = 10 ^ n
