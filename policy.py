@@ -12,3 +12,8 @@ def wheel_speeds(neighbor_count):
     left = jnp.where(neighbor_count < 2, 2.0, 4.0)
     right = jnp.float32(4.0)
     return left, right
+
+def drive_straight(neighbor_count):
+    left = jnp.float32(2.0)
+    right = jnp.float32(2.0)
+    return left, right
