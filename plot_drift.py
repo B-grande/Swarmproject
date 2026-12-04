@@ -67,13 +67,18 @@ def main(input_path=INPUT, split=None, show=True):
                  color=colors[i % len(colors)], alpha=0.35, label=f"robot {rid}")
     ax1.plot(avg_a[:, 0], avg_a[:, 1], '-X', ms=10, lw=2.5, color='tab:blue', label='avg a')
     ax1.plot(avg_b[:, 0], avg_b[:, 1], '-X', ms=10, lw=2.5, color='tab:orange', label='avg b')
-    ax1.set_xlabel('x'); ax1.set_ylabel('y'); ax1.set_aspect('equal')
-    ax1.set_title('Trajectories + group averages'); ax1.legend(); ax1.grid(alpha=0.3)
+    ax1.set_xlabel('x'); ax1.set_ylabel('y')
+    ax1.set_aspect('equal')
+    ax1.set_title('Trajectories + group averages')
+    ax1.legend()
+    ax1.grid(alpha=0.3)
 
     # right: distance vs step
     ax2.plot(steps, dist, '-o', color='black', lw=2)
-    ax2.set_xlabel('step'); ax2.set_ylabel('distance between group averages')
-    ax2.set_title('Inter-group distance per step'); ax2.grid(alpha=0.3)
+    ax2.set_xlabel('step')
+    ax2.set_ylabel('distance between group averages')
+    ax2.set_title('Inter-group distance per step')
+    ax2.grid(alpha=0.3)
 
     plt.tight_layout()
 
