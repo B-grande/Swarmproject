@@ -41,6 +41,23 @@ def load_log(path):
     return ids, poses.transpose(1, 0, 2)                      # (steps, robots, 3)
 
 
+def pairwise_distance_rmse(xy):
+    """Per-step RMS change in within-group XY distances from the first step."""
+    steps, robots, _ = xy.shape
+
+    # ignore any groups that have a single bot
+    if robots < 2:
+        return np.full(steps, np.nan)
+
+    squared_error = np.zeros(steps)
+    for i in range(robots - 1):
+        offsets = xy[:, i + 1:, :] - xy[:, i:i + 1, :]
+        distances = np.linalg.norm(offsets, axis=2)
+        squared_error += np.sum((distances - distances[0]) ** 2, axis=1)
+    pair_count = robots * (robots - 1) // 2
+    return np.sqrt(squared_error / pair_count)
+
+
 def main(input_path=INPUT, split=None, show=True):
     colors = plt.get_cmap("tab10").colors
 
@@ -48,8 +65,11 @@ def main(input_path=INPUT, split=None, show=True):
 
     # Group A = robots with id < split, group B = the rest (default: first half vs second half)
     if split is None:
-        split = len(ids) // 2
+        split = ids[len(ids) // 2]
     is_a = np.array([rid < split for rid in ids])
+
+    if not is_a.any() or is_a.all():
+        raise SystemExit("Both groups need at least one robot. Check the IDs and --split.")
 
     # Per-step average x,y for each group -> shape (steps, 2)
     avg_a = poses[:, is_a, :2].mean(axis=1)
@@ -59,7 +79,7 @@ def main(input_path=INPUT, split=None, show=True):
     dist = np.linalg.norm(avg_a - avg_b, axis=1)
     steps = np.arange(len(dist))
 
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12, 5))
+    fig, (ax1, ax2, ax3) = plt.subplots(1, 3, figsize=(17, 5))
 
     # left: trajectories with averages
     for i, rid in enumerate(ids):
@@ -67,7 +87,8 @@ def main(input_path=INPUT, split=None, show=True):
                  color=colors[i % len(colors)], alpha=0.35, label=f"robot {rid}")
     ax1.plot(avg_a[:, 0], avg_a[:, 1], '-X', ms=10, lw=2.5, color='tab:blue', label='avg a')
     ax1.plot(avg_b[:, 0], avg_b[:, 1], '-X', ms=10, lw=2.5, color='tab:orange', label='avg b')
-    ax1.set_xlabel('x'); ax1.set_ylabel('y')
+    ax1.set_xlabel('x')
+    ax1.set_ylabel('y')
     ax1.set_aspect('equal')
     ax1.set_title('Trajectories + group averages')
     ax1.legend()
@@ -80,6 +101,18 @@ def main(input_path=INPUT, split=None, show=True):
     ax2.set_title('Inter-group distance per step')
     ax2.grid(alpha=0.3)
 
+    for name, mask, color in [('A', is_a, 'tab:blue'), ('B', ~is_a, 'tab:orange')]:
+        error = pairwise_distance_rmse(poses[:, mask, :2])
+        label = f'Group {name}'
+        if mask.sum() < 2:
+            label += ' (no robot pairs)'
+        ax3.plot(steps, error, color=color, label=label)
+    ax3.set_xlabel('step')
+    ax3.set_ylabel('Pairwise distance RMSE (position units)')
+    ax3.set_title('Formation distortion from initial layout')
+    ax3.legend()
+    ax3.grid(alpha=0.3)
+
     plt.tight_layout()
 
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
@@ -91,10 +124,13 @@ def main(input_path=INPUT, split=None, show=True):
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="Plot robot paths and inter-group distance from an ARGoS log")
+    parser = argparse.ArgumentParser(description="Plot robot paths, inter-group distance, and formation distortion from an ARGoS log")
     parser.add_argument("log", nargs="?", type=Path, default=INPUT, help="ARGoS log file (default: log.txt)")
     parser.add_argument("--split", type=int, default=None,
                         help="robots with id < SPLIT are group a, the rest group b (default: half the robots)")
     parser.add_argument("--no-show", action="store_true", help="save the figure without opening a window")
     args = parser.parse_args()
     main(args.log, split=args.split, show=not args.no_show)
+
+
+
