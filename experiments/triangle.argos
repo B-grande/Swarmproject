@@ -20,29 +20,31 @@
 </controllers>
 
   <arena size="5,5,1" center="0,0,0.5">
-    <kheperaiv id="kh_0" rab_range="1" rab_data_size="50">
-        <body position="0.0, 1.5.0, 0" orientation="-90,0,0" />
+  <!-- Top Group -->
+    <kheperaiv id="kh_0" rab_range="3.75" rab_data_size="50">
+        <body position="0.0, 1.5, 0" orientation="0,0,0" />
         <controller config="swarm" />
     </kheperaiv>
-    <kheperaiv id="kh_1" rab_range="1" rab_data_size="50">
-        <body position="0.5, 2.0, 0" orientation="-90,0,0" />
+    <kheperaiv id="kh_1" rab_range="3.75" rab_data_size="50">
+        <body position="0.5, 2.0, 0" orientation="0,0,0" />
         <controller config="swarm" />
     </kheperaiv>
-    <kheperaiv id="kh_2" rab_range="1" rab_data_size="50">
-        <body position="-0.5, 2.0, 0" orientation="-90,0,0" />
+    <kheperaiv id="kh_2" rab_range="3.75" rab_data_size="50">
+        <body position="-0.5, 2.0, 0" orientation="0,0,0" />
         <controller config="swarm" />
     </kheperaiv>
 
-    <kheperaiv id="kh_3" rab_range="1" rab_data_size="50">
-        <body position="0.0, -1.5, 0" orientation="90,0,0" />
+  <!-- Lower Group -->
+    <kheperaiv id="kh_3" rab_range="3.75" rab_data_size="50">
+        <body position="0.0, -1.5, 0" orientation="0,0,0" />
         <controller config="swarm" />
     </kheperaiv>
-    <kheperaiv id="kh_4" rab_range="1" rab_data_size="50">
-        <body position="0.5, -2.0, 0.0" orientation="90,0,0" />
+    <kheperaiv id="kh_4" rab_range="3.75" rab_data_size="50">
+        <body position="0.5, -2.0, 0.0" orientation="0,0,0" />
         <controller config="swarm" />
     </kheperaiv>
-    <kheperaiv id="kh_5" rab_range="1" rab_data_size="50">
-        <body position="-0.5, -2.0, 0" orientation="90,0,0" />
+    <kheperaiv id="kh_5" rab_range="3.75" rab_data_size="50">
+        <body position="-0.5, -2.0, 0" orientation="0,0,0" />
         <controller config="swarm" />
     </kheperaiv>
   </arena>
