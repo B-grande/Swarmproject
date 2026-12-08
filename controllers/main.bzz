@@ -37,13 +37,17 @@ function step() {
       io.fwrite(f, string.tostring(id), ",", string.tostring(xpos), ",", string.tostring(ypos), ";")
       io.fclose(f)
    }
+
 }
 
 
 
 
 function reset() {
-   init()
+	var f = io.fopen("positions.csv", "a")
+	io.fwrite(f,"show results;") 
+	io.fclose(f)
+	init()
 }
 
 function destroy() {
