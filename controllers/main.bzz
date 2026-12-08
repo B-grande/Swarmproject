@@ -31,10 +31,14 @@ function step() {
 	ypos = round(pose.position.y,2)
 	zpos = round(pose.position.z,2)
 	debug.print("x,y,z position: " , xpos, ",", ypos, ",", zpos)
-	log("POS,", id, ",", pose.position.x, ",", pose.position.y)
+
+	var f = io.fopen("positions.csv", "a")
+   if(f != nil) {
+      io.fwrite(f, string.tostring(id), ",", string.tostring(xpos), ",", string.tostring(ypos), ";")
+      io.fclose(f)
+   }
 }
 
-}
 
 
 
