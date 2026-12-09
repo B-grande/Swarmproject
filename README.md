@@ -51,7 +51,15 @@ uv pip install -r requirements.txt
 make run
 ```
 
-In the ARGoS simulation window (not the Buzz editor), press **F2** for the top-down arena view or **F1** to return to the default view. On a Mac, you may need to hold **Fn** with the function key. Press **Play** to run the simulation. In a new terminal, activate `.venv` again. Use `make export` to inspect the generated Buzz table, `make build` to compile it, or `make run` to rebuild and open the GUI.
+In the ARGoS simulation window (not the Buzz editor), press **F2** for the top-down arena view or **F1** to return to the default view. On a Mac, you may need to hold **Fn** with the function key. Press **Play** to run the simulation. Once `.venv` is set up, `make run` uses it automatically, even in a new terminal. Use `make export` to inspect the generated Buzz table, `make build` to compile it, or `make run` to rebuild and open the GUI.
+
+## Replay the localization baselines (JAX)
+
+With the Python environment active, run `make view-plot` from the repo root to replay the sample trial and open its plot in your image viewer. Use `make plot` to save the plot without opening a window. These targets read `experiments/trail.json` and write `build/estimates.json` and `build/localization.png`; `make build` and `make run` do not run the replay.
+
+To replay a different trial, pass its path to `python baselines.py` and redirect the output to `estimates.json`, then run `python plot_estimates.py`. To check the estimators, run `python -m unittest -v test_baselines`.
+
+Both estimators replay the same trial, starting from the same poses and covariance. JAX predicts each robot’s motion from body-frame odometry; only the full-communication estimator applies the available pairwise ranges. With no ranges, the correction leaves the prediction unchanged. The plot is written to `build/localization.png`. The example trial is synthetic; these commands do not record a live ARGoS run.
 
 ## Check your code and push
 

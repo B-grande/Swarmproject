@@ -1,6 +1,8 @@
-PYTHON ?= python3
+PYTHON ?= $(if $(wildcard .venv/bin/python),.venv/bin/python,python3)
 
-.PHONY: run gui build export
+OPEN ?= $(if $(filter Darwin,$(shell uname -s)),open,xdg-open)
+
+.PHONY: run gui build export plot view-plot
 
 run: gui
 
@@ -12,3 +14,13 @@ build: export
 
 export:
 	$(PYTHON) export_buzz.py
+
+build/estimates.json: experiments/trail.json baselines.py
+	mkdir -p build
+	$(PYTHON) baselines.py $< > $@.tmp && mv $@.tmp $@
+
+plot: build/estimates.json
+	MPLBACKEND=Agg $(PYTHON) plot_estimates.py $<
+
+view-plot: plot
+	$(OPEN) build/localization.png
