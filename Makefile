@@ -1,15 +1,13 @@
-PYTHON ?= python3
+PYTHON ?= $(if $(wildcard .venv/bin/python),.venv/bin/python,python3)
 
-.PHONY: run gui build export
+OPEN ?= $(if $(filter Darwin,$(shell uname -s)),open,xdg-open)
+
+.PHONY: run gui build export plot view-plot
 
 run: gui
 
 gui: build
 	argos3 -c experiments/triangle.argos
-
-triangle: build
-	argos3 -c experiments/triangle.argos -z -l build/log.txt
-	$(PYTHON) plot_distortion.py
 
 build: export
 	bzzc -I build -b build/main.bo -d build/main.bdb controllers/main.bzz
@@ -17,10 +15,12 @@ build: export
 export:
 	$(PYTHON) export_buzz.py
 
+build/estimates.json: experiments/trail.json baselines.py
+	mkdir -p build
+	$(PYTHON) baselines.py $< > $@.tmp && mv $@.tmp $@
 
-test_logging:
-	$(PYTHON) export_buzz_drift.py
-# ^ this just makes them drive in a straight line
-	bzzc -I build -b build/main.bo -d build/main.bdb controllers/main.bzz
-	argos3 -c experiments/triangle.argos -z -l build/log.txt
-	$(PYTHON) plot_distortion.py
+plot: build/estimates.json
+	MPLBACKEND=Agg $(PYTHON) plot_estimates.py $<
+
+view-plot: plot
+	$(OPEN) build/localization.png

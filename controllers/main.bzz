@@ -1,12 +1,22 @@
-include "wheel_policy.bzz"
-
+include "build/wheel_policy.bzz"
 # Each robot looks up its own wheel command on every ARGoS tick.
 function init() {
    ticks = 0
    policy = make_policy()
 }
 
+function round(value, round) {
+	var scale = 10 ^ round
+  if(value >= 0.0) {
+    return math.floor(value * scale + 0.5) / scale
+  } else {
+    return math.ceil(value * scale - 0.5) / scale
+  }
+}
+
 function step() {
+
+   log("TRIAL,", ticks, ",", id, ",", pose.position.x, ",", pose.position.y, ",", pose.orientation.yaw)
    ticks = ticks + 1
    var count = neighbors.count()
    var row = count
@@ -16,18 +26,32 @@ function step() {
    var wheels = policy[row]
    set_wheels(wheels.left, wheels.right)
    if(ticks % 10 == 0) {
-      # log("robot ", id, " sees ", count, " neighbors, wheels ", wheels.left, ", ", wheels.right)
-      log("robot:", id, ", x:" , xpos, ", y:", ypos, ", z:", zpos)
+      #log("robot ", id, " sees ", count, " neighbors, wheels ", wheels.left, ", ", wheels.right)
    }
-	n = 2
-	scale = 10 ^ n
-	xpos = math.floor(pose.position.x *scale +0.5)/scale
-	ypos = math.floor(pose.position.y *scale +0.5)/scale
-	zpos = math.floor(pose.position.z *scale +0.5)/scale
+	xpos = round(pose.position.x,2)
+	ypos = round(pose.position.y,2)
+	zpos = round(pose.position.z,2)
 	debug.print("x,y,z position: " , xpos, ",", ypos, ",", zpos)
+
+	var f = io.fopen("positions.csv", "a")
+   if(f != nil) {
+      io.fwrite(f, string.tostring(id), ",", string.tostring(xpos), ",", string.tostring(ypos), ";")
+      io.fclose(f)
+   }
+
 }
 
+
+
+
 function reset() {
+   if(id == 0 and ticks > 0) {
+      var f = io.fopen("positions.csv", "a")
+      if(f != nil) {
+         io.fwrite(f, "show results;")
+         io.fclose(f)
+      }
+   }
    init()
 }
 
