@@ -6,28 +6,45 @@
   </framework>
 
   <controllers>
-    <buzz_controller_kheperaiv id="swarm">
-      <actuators>
-        <differential_steering implementation="default" />
-        <range_and_bearing implementation="default" />
-      </actuators>
-      <sensors>
-        <range_and_bearing implementation="medium" medium="radio" />
-      </sensors>
-      <params bytecode_file="build/main.bo" debug_file="build/main.bdb" />
-    </buzz_controller_kheperaiv>
-  </controllers>
+  <buzz_controller_kheperaiv id="swarm">
+    <actuators>
+      <differential_steering implementation="default" />
+      <range_and_bearing implementation="default" />
+    </actuators>
+    <sensors>
+      <range_and_bearing implementation="medium" medium="radio" />
+      <positioning implementation="default" />
+    </sensors>
+    <params bytecode_file="build/main.bo" debug_file="build/main.bdb" />
+  </buzz_controller_kheperaiv>
+</controllers>
 
-  <arena size="3,3,1" center="0,0,0.5">
-    <distribute>
-      <position method="grid" center="0,0,0" distances="0.4,0.4,0" layout="2,2,1" />
-      <orientation method="constant" values="0,0,0" />
-      <entity quantity="4" max_trials="1">
-        <kheperaiv id="kh" rab_range="1" rab_data_size="50">
-          <controller config="swarm" />
-        </kheperaiv>
-      </entity>
-    </distribute>
+  <arena size="5,5,1" center="0,0,0.5">
+    <kheperaiv id="kh_0" rab_range="1" rab_data_size="50">
+        <body position="0.0, 1.5.0, 0" orientation="-90,0,0" />
+        <controller config="swarm" />
+    </kheperaiv>
+    <kheperaiv id="kh_1" rab_range="1" rab_data_size="50">
+        <body position="0.5, 2.0, 0" orientation="-90,0,0" />
+        <controller config="swarm" />
+    </kheperaiv>
+    <kheperaiv id="kh_2" rab_range="1" rab_data_size="50">
+        <body position="-0.5, 2.0, 0" orientation="-90,0,0" />
+        <controller config="swarm" />
+    </kheperaiv>
+
+    <kheperaiv id="kh_3" rab_range="1" rab_data_size="50">
+        <body position="0.0, -1.5, 0" orientation="90,0,0" />
+        <controller config="swarm" />
+    </kheperaiv>
+    <kheperaiv id="kh_4" rab_range="1" rab_data_size="50">
+        <body position="0.5, -2.0, 0.0" orientation="90,0,0" />
+        <controller config="swarm" />
+    </kheperaiv>
+    <kheperaiv id="kh_5" rab_range="1" rab_data_size="50">
+        <body position="-0.5, -2.0, 0" orientation="90,0,0" />
+        <controller config="swarm" />
+    </kheperaiv>
   </arena>
 
   <physics_engines>
