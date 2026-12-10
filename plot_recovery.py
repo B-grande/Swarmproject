@@ -3,6 +3,7 @@
 import csv
 import tempfile
 import xml.etree.ElementTree as ET
+from collections import Counter
 from pathlib import Path
 
 import matplotlib.pyplot as plt
@@ -66,25 +67,50 @@ def metric_history(trial, history):
     for tick, (actual, row) in enumerate(zip(truth, history, strict=True)):
         if row["step"] != tick:
             raise ValueError(f"Unexpected estimator step at tick {tick}")
+
         estimate = np.asarray(row["poses"])[:, :2]
         metrics.append(frame_metrics(actual, estimate, mask))
 
     return np.asarray(metrics)
 
 
+def summarize_packets(trial, packets):
+    """Count deliveries by robot pair during the recovery window."""
+    pair_counts = Counter()
+
+    for entry in packets:
+        tick = entry["tick"]
+        if RECONNECT <= tick < STOP:
+            # Logged ticks start at 1. Sample IDs index this tick's ranges.
+            ranges = trial["steps"][tick - 1]["ranges"]
+            for sample_id in entry["delivered"]:
+                a, b, _ = ranges[sample_id]
+                pair_counts[tuple(sorted((a, b)))] += 1
+
+    cross_group = sum(
+        count
+        for (a, b), count in pair_counts.items()
+        if (a in GROUP_A) != (b in GROUP_A)
+    )
+    breakdown = " ".join(
+        f"{a}/{b}={count}" for (a, b), count in sorted(pair_counts.items())
+    )
+    return pair_counts.total(), len(pair_counts), cross_group, breakdown
+
+
 def replays(trial):
-    # Both reference baselines experience the same outage as the policies.
     filtered, _ = apply_outage(trial, GROUP_A, START, RECONNECT)
     baselines = run_baselines(filtered)
+
     for mode in ("odometry_only", "full_communication"):
-        yield mode, None, baselines[mode]
+        yield mode, None, baselines[mode], None
 
     for budget in BUDGETS:
-        estimates, _ = compare(
+        estimates, logs = compare(
             trial, GROUP_A, START, RECONNECT, budget, seed=trial["seed"]
         )
         for mode in POLICIES:
-            yield mode, budget, estimates[mode]
+            yield mode, budget, estimates[mode], logs[mode]
 
 
 def plot_example(traces):
@@ -142,7 +168,7 @@ def plot_failures(results):
     fig.savefig(OUT / "recovery-failure.png", dpi=180)
     plt.close(fig)
 
-    # One difference per seed keeps the two policies paired during resampling.
+    # Resample one difference per seed to keep the two policies paired.
     paired = failures("random", PRIMARY) - failures("geometry_aware", PRIMARY)
     rng = np.random.default_rng(42)
     draws = rng.choice(paired, size=(20_000, len(paired)), replace=True)
@@ -159,17 +185,22 @@ def main():
     OUT.mkdir(exist_ok=True)
     results = {}
     traces = {}
+    packet_rows = []
 
     for seed in SEEDS:
-        # Generate once so every budget and policy sees the exact same trial.
+        # Every budget and policy gets the same trial for this seed.
         trial = seeded_trial(seed)
 
-        for mode, budget, history in replays(trial):
+        for mode, budget, history, packets in replays(trial):
             metrics = metric_history(trial, history)
             results[seed, mode, budget] = recovery_update(metrics)
 
-            if seed == SEEDS[0] and budget == PRIMARY:
-                traces[mode] = metrics
+            if budget == PRIMARY:
+                packet_rows.append(
+                    (seed, mode, budget, *summarize_packets(trial, packets))
+                )
+                if seed == SEEDS[0]:
+                    traces[mode] = metrics
 
         print(f"Finished seed {seed}", flush=True)
 
@@ -178,6 +209,14 @@ def main():
         writer.writerow(["seed", "policy", "budget", "failed", "confirmation_update"])
         for (seed, mode, budget), update in results.items():
             writer.writerow([seed, mode, budget, int(update is None), update])
+
+    with (OUT / "recovery-packets.csv").open("w", newline="") as stream:
+        writer = csv.writer(stream)
+        writer.writerow([
+            "seed", "policy", "budget", "delivered",
+            "distinct_pairs", "cross_group_delivered", "pair_counts",
+        ])
+        writer.writerows(packet_rows)
 
     plot_example(traces)
     plot_failures(results)
