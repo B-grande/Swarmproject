@@ -2,7 +2,7 @@ PYTHON ?= $(if $(wildcard .venv/bin/python),.venv/bin/python,python3)
 
 OPEN ?= $(if $(filter Darwin,$(shell uname -s)),open,xdg-open)
 
-.PHONY: run gui build export plot view-plot
+.PHONY: run gui build export plot view-plot recovery
 
 run: gui
 
@@ -18,6 +18,9 @@ export:
 build/estimates.json: experiments/trail.json baselines.py
 	mkdir -p build
 	$(PYTHON) baselines.py $< > $@.tmp && mv $@.tmp $@
+
+recovery: build
+	MPLBACKEND=Agg $(PYTHON) plot_recovery.py
 
 plot: build/estimates.json
 	MPLBACKEND=Agg $(PYTHON) plot_estimates.py $<
