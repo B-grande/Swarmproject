@@ -45,10 +45,14 @@ function step() {
 
 
 function reset() {
-	var f = io.fopen("positions.csv", "a")
-	io.fwrite(f,"show results;")
-	io.fclose(f)
-	init()
+   if(id == 0 and ticks > 0) {
+      var f = io.fopen("positions.csv", "a")
+      if(f != nil) {
+         io.fwrite(f, "show results;")
+         io.fclose(f)
+      }
+   }
+   init()
 }
 
 function destroy() {
