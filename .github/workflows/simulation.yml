@@ -47,3 +47,5 @@ jobs:
           cache-to: type=gha,mode=max,scope=swarm-${{ matrix.arch }}
       - name: Run the ARGoS experiment
         run: docker run --rm swarm-simulation:check
+      - name: Run localization unit tests
+        run: docker run --rm -e MPLBACKEND=Agg swarm-simulation:check python -m unittest discover -v
