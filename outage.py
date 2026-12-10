@@ -3,11 +3,29 @@
 import argparse
 import json
 from pathlib import Path
+from this import d
 
 
 def select_all(tick, pairs):
     return range(len(pairs))
 
+def delivered_ids(tick, pairs, attempted, group_a, start, reconnect):
+    if len(attempted) != len(set(attempted)):
+        raise ValueError(f"Duplicated sample ID at tick {tick}")
+
+    offline = start <= tick < reconnect
+    delivered = []
+
+    for sample_id in attempted:
+        if not 0 <= sample_id < len(pairs):
+            raise ValueError(f"Unknown sample ID {sample_id} at tick {tick}")
+
+        a, b = pairs[sample_id]
+        same_group = (a in group_a) == (b in group_a)
+        if same_group or not offline:
+            delivered.append(sample_id)
+
+    return delivered
 
 def apply_outage(trial, group_a, start, reconnect, select=select_all):
     """Return the trial with delivered ranges and a per-tick packet log."""
@@ -26,21 +44,7 @@ def apply_outage(trial, group_a, start, reconnect, select=select_all):
         # A sample ID is its row in this tick. Two readings can share a pair.
         pairs = tuple((a, b) for a, b, _ in ranges)
         attempted = list(select(tick, pairs))
-        if len(attempted) != len(set(attempted)):
-            raise ValueError(f"Duplicate sample ID at tick {tick}")
-
-        offline = start <= tick < reconnect
-        delivered = []
-
-        for sample_id in attempted:
-            if not 0 <= sample_id < len(pairs):
-                raise ValueError(f"Unknown sample ID {sample_id} at tick {tick}")
-
-            a, b = pairs[sample_id]
-            same_group = (a in group_a) == (b in group_a)
-            if same_group or not offline:
-                delivered.append(sample_id)
-
+        delivered = delivered_ids(tick, pairs, attempted, group_a, start, reconnect)
         steps.append({**step, "ranges": [ranges[i] for i in delivered]})
         log.append({"tick": tick, "attempted": attempted, "delivered": delivered})
 
