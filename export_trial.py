@@ -20,7 +20,7 @@ ODOM_STD = (0.02, 0.02, 0.01)
 RANGE_STD = 0.03
 
 
-def record_poses(ids, tick_count):
+def record_poses(ids, tick_count, config_path=CONFIG):
     # The controller writes positions.csv, so run it in a temporary directory.
     with tempfile.TemporaryDirectory() as directory:
         work = Path(directory)
@@ -28,7 +28,7 @@ def record_poses(ids, tick_count):
         log = work / "poses.log"
 
         subprocess.run(
-            ["argos3", "-z", "-n", "-c", str(CONFIG), "-l", str(log)],
+            ["argos3", "-z", "-n", "-c", str(Path(config_path).resolve()), "-l", str(log)],
             cwd=work,
             check=True,
         )
@@ -67,8 +67,8 @@ def body_motion(previous, current):
     return c * dx + s * dy, -s * dx + c * dy, wrap(current[2] - yaw)
 
 
-def make_trial():
-    config = ET.parse(CONFIG)
+def make_trial(config_path=CONFIG):
+    config = ET.parse(config_path)
     experiment = config.find("framework/experiment").attrib
     robots = config.findall("arena/kheperaiv")
 
@@ -78,7 +78,7 @@ def make_trial():
     rng = Random(seed)
 
     tick_count = round(float(experiment["length"]) * int(experiment["ticks_per_second"]))
-    truth = record_poses(ids, tick_count)
+    truth = record_poses(ids, tick_count, config_path)
 
     def noisy(values, std):
         return [rng.gauss(value, sigma) for value, sigma in zip(values, std, strict=True)]
