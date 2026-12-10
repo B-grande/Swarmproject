@@ -32,19 +32,23 @@ buf = ""
 def parse(buf):
     *records, rest = buf.split(";")
     for rec in records:
-        parts = rec.split(",")
-        if "show results" in rec:
+        if rec.strip() == "show results":
             print_results()
+            data.clear()
+            continue
+
+        parts = rec.split(",")
         if len(parts) != 3:
             continue
+
         try:
             rid, x, y = int(parts[0]), float(parts[1]), float(parts[2])
         except ValueError:
             continue
-        # data.append((rid, x, y))
-        # record_data(rid, x, y)
+
         data[rid].append((x, y))
         print(f"Robot {rid}: x={x:.3f}, y={y:.3f}")
+
     return rest
 
 try:
