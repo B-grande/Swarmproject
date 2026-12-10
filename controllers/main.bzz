@@ -15,7 +15,8 @@ function round(value, round) {
 }
 
 function step() {
-	
+
+   log("TRIAL,", ticks, ",", id, ",", pose.position.x, ",", pose.position.y, ",", pose.orientation.yaw)
    ticks = ticks + 1
    var count = neighbors.count()
    var row = count
@@ -45,7 +46,7 @@ function step() {
 
 function reset() {
 	var f = io.fopen("positions.csv", "a")
-	io.fwrite(f,"show results;") 
+	io.fwrite(f,"show results;")
 	io.fclose(f)
 	init()
 }
