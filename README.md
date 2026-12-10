@@ -61,6 +61,29 @@ To replay a different trial, pass its path to `python baselines.py` and redirect
 
 Both estimators replay the same trial, starting from the same poses and covariance. JAX predicts each robot’s motion from body-frame odometry; only the full-communication estimator applies the available pairwise ranges. With no ranges, the correction leaves the prediction unchanged. The plot is written to `build/localization.png`. The example trial is synthetic; these commands do not record a live ARGoS run.
 
+## Reproduce the six-robot recovery experiment
+
+Install `uv`, `make`, ARGoS3, Buzz, and the Khepera IV plugin as described in the local setup section above. From a fresh checkout, run:
+
+```sh
+uv venv --python 3.13 .venv
+uv pip install --python .venv/bin/python -r requirements.txt
+make recovery
+```
+
+With the environment already set up, just run `make recovery`.
+
+The experiment runs 40 matched seeds (42–81). For each seed, the random and geometry-aware selectors replay the same six-robot trial at budgets of 0, 1, 2, 4, and 8 packet attempts per tick. Cross-group packets are dropped on ticks 30–59. Communication resumes at tick 60.
+
+A trial recovers when both the whole-swarm position error (E) and the between-group drift (D) are at or below 0.10 m for three consecutive ticks within ticks 60–79. Tick 60 counts as update 1, so the earliest confirmation is update 3. A trial fails if it reaches the end of the window without confirmation.
+
+| Output | Contents |
+| --- | --- |
+| `build/recovery-example.png` | Error over time for both selectors at seed 42 and budget 2. |
+| `build/recovery-failure.png` | Failure percentage by packet budget, with odometry-only and full-communication baselines. |
+| `build/recovery-outcomes.csv` | One row per seed and replay, with failure status and confirmation update. The update is blank for failed trials. |
+| `build/recovery-packets.csv` | Delivered packet counts by robot pair during ticks 60–79, for each seed and selector at budget 2. |
+
 ## Check your code and push
 
 Ruff checks the Python source for issues such as undefined names and unused imports. Its rules are in `ruff.toml`. With uv installed, run the same pinned version as GitHub:
