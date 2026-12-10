@@ -3,7 +3,7 @@
 import argparse
 import json
 from pathlib import Path
-from this import d
+
 
 
 def select_all(tick, pairs):
