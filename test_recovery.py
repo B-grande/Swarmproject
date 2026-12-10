@@ -9,6 +9,7 @@ from plot_recovery import (
     STOP,
     first_recovery_update,
     recovery_update,
+    summarize_packets,
 )
 
 
@@ -49,6 +50,27 @@ class RecoveryTests(unittest.TestCase):
         # Passing ticks 77, 78, and 79 confirms on the final allowed update.
         metrics[STOP - 3, :2] = 0.0
         self.assertEqual(recovery_update(metrics), STOP - RECONNECT)
+
+    def test_packet_summary(self):
+        steps = [{"ranges": []} for _ in range(STOP)]
+        steps[RECONNECT - 1]["ranges"] = [
+            ("kh_0", "kh_3", 1.0),
+            ("kh_2", "kh_5", 1.0),
+        ]
+        steps[STOP - 2]["ranges"] = [
+            ("kh_3", "kh_0", 1.0),
+            ("kh_1", "kh_2", 1.0),
+        ]
+
+        packets = [
+            {"tick": RECONNECT - 1, "delivered": [0]},
+            {"tick": RECONNECT, "attempted": [0, 1], "delivered": [0]},
+            {"tick": STOP - 1, "delivered": [0, 1]},
+            {"tick": STOP, "delivered": [0]},
+        ]
+
+        result = summarize_packets({"steps": steps}, packets)
+        self.assertEqual(result, (3, 2, 2, "kh_0/kh_3=2 kh_1/kh_2=1"))
 
 
 if __name__ == "__main__":
