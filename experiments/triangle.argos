@@ -48,6 +48,10 @@
         <body position="-0.5, -2.0, 0" orientation="0,0,0" />
         <controller config="swarm" />
     </kheperaiv>
+    <kheperaiv id="kh_6" rab_range="3.75" rab_data_size="50">
+        <body position="0.0, -1.833333, 0" orientation="0,0,0" />
+        <controller config="swarm" />
+    </kheperaiv>
   </arena>
 
   <physics_engines>
