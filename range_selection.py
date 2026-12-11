@@ -15,8 +15,8 @@ def random_ids(key, pairs, budget):
     return jax.random.permutation(key, len(pairs))[:count].tolist()
 
 
-def geometry_ids(xy, pairs, budget, sigma, eta):
-    """Greedily pick the samples that most reduce shape uncertainty."""
+def geometry_ids(xy, pairs, budget, sigma, eta, *, first=None):
+    """Greedily pick samples, optionally starting with a required sample index."""
     count = min(budget, len(pairs))
     if count == 0:
         return []
@@ -42,9 +42,12 @@ def geometry_ids(xy, pairs, budget, sigma, eta):
         denom = sigma**2 + jnp.sum(rows * v, axis=1)
         gain = jnp.sum(v * v, axis=1) / denom
 
-        best = jnp.max(jnp.where(available, gain, -jnp.inf))
-        tied = available & jnp.isclose(gain, best, rtol=1e-12, atol=0)
-        k = int(jnp.argmax(tied))
+        if first is not None and not chosen:
+            k = order.index(first)
+        else:
+            best = jnp.max(jnp.where(available, gain, -jnp.inf))
+            tied = available & jnp.isclose(gain, best, rtol=1e-12, atol=0)
+            k = int(jnp.argmax(tied))
 
         chosen.append(order[k])
         inverse_info = inverse_info - jnp.outer(v[k], v[k]) / denom[k]
